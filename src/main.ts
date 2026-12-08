@@ -1,0 +1,20 @@
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module.js';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+
+  // Lineas de codigo para documentar con Swagger
+  const config = new DocumentBuilder()
+    .setTitle('BackEnd NODE NestJS')
+    .setDescription('CRUD Usuarios')
+    .setVersion('1.0.1')
+    .addTag('usuarios')
+    .build();
+  const documentFactory = () => SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('docs', app, documentFactory);
+
+  await app.listen(process.env.PORT ?? 3000);
+}
+await bootstrap();
