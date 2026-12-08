@@ -5,6 +5,9 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  // habilitando los cors para poder conectarce desde el frontend
+  app.enableCors();
+
   // Lineas de codigo para documentar con Swagger
   const config = new DocumentBuilder()
     .setTitle('BackEnd NODE NestJS')
