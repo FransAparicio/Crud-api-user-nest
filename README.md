@@ -1,328 +1,276 @@
-```{=html}
 <p align="center">
-```
-`<img src="https://nestjs.com/img/logo-small.svg" width="90" alt="NestJS" />`{=html}
-```{=html}
+  <img src="https://nestjs.com/img/logo-small.svg" width="90" alt="NestJS" />
 </p>
-```
-```{=html}
-<h1 align="center">
-```
-BootService
-```{=html}
-</h1>
-```
-```{=html}
-<p align="center">
-```
-Backend REST con NestJS, TypeORM y PostgreSQL, acompañado de un panel
-web administrativo con Tailwind CSS y JavaScript.
-```{=html}
-</p>
-```
-```{=html}
-<p align="center">
-```
-`<img src="https://img.shields.io/badge/Node.js-Entorno%20de%20ejecuci%C3%B3n-339933?logo=node.js&logoColor=white" alt="Node.js" />`{=html}
-`<img src="https://img.shields.io/badge/NestJS-Framework-E0234E?logo=nestjs&logoColor=white" alt="NestJS" />`{=html}
-`<img src="https://img.shields.io/badge/TypeORM-ORM-FE0803?logo=typeorm&logoColor=white" alt="TypeORM" />`{=html}
-`<img src="https://img.shields.io/badge/PostgreSQL-Base%20de%20datos-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" />`{=html}
-`<img src="https://img.shields.io/badge/Tailwind%20CSS-Frontend-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />`{=html}
-`<img src="https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?logo=javascript&logoColor=222" alt="JavaScript" />`{=html}
-```{=html}
-</p>
-```
 
-------------------------------------------------------------------------
+<h1 align="center">BootService</h1>
+
+<p align="center">
+  CRUD de usuarios con NestJS, TypeORM y PostgreSQL, más un panel web
+  administrativo en HTML, Tailwind CSS y JavaScript Vanilla.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white" alt="NestJS" />
+  <img src="https://img.shields.io/badge/TypeORM-ORM-FE0803?logo=typeorm&logoColor=white" alt="TypeORM" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Vitest-4-6E9F18?logo=vitest&logoColor=white" alt="Vitest" />
+</p>
+
+---
 
 ## 1. Descripción
 
-**BootService** es una aplicación web con arquitectura cliente-servidor.
-El backend expone una API REST desarrollada con **Node.js y NestJS**,
-utiliza **TypeORM** para el acceso a datos y **PostgreSQL** como motor
-de base de datos. El frontend es un panel administrativo independiente,
-construido con **HTML, Tailwind CSS y JavaScript Vanilla**.
+**BootService** (repositorio `crud-api-user-nest`) es una aplicación
+cliente-servidor compuesta por dos piezas que viven en el mismo
+repositorio:
 
-El proyecto está planteado para crecer de forma modular: los módulos del
-backend pueden incorporar nuevas funcionalidades sin mezclar
-responsabilidades, mientras que el frontend consume los endpoints HTTP
-de la API.
+- Un **backend** desarrollado con **NestJS** que expone una API REST para
+  gestionar usuarios, usando **TypeORM** como ORM y **PostgreSQL** como
+  base de datos.
+- Un **panel administrativo** en un único archivo `index.html`, construido
+  con **Tailwind CSS** (CDN), **SweetAlert2** (CDN) y **JavaScript
+  Vanilla**, que consume la API mediante `fetch()`.
+
+El backend está organizado por módulos: `AppModule` configura TypeORM y el
+módulo de usuarios, mientras que `UsuarioModule` agrupa el controlador, el
+servicio y la entidad `Usuario`.
 
 ### Objetivos principales
 
--   Disponer de una API REST organizada mediante módulos, controladores
-    y servicios.
--   Gestionar la persistencia de datos mediante entidades y repositorios
-    de TypeORM.
--   Utilizar PostgreSQL como base de datos relacional.
--   Documentar y probar los endpoints con Swagger.
--   Administrar registros desde una interfaz web responsive.
--   Mantener separadas la aplicación backend y la interfaz frontend.
+- Exponer un CRUD REST de usuarios mediante módulos, controladores y
+  servicios de NestJS.
+- Persistir los datos en PostgreSQL con entidades y repositorios de
+  TypeORM.
+- Documentar y probar los endpoints con Swagger.
+- Ofrecer un panel web responsive para administrar los registros.
+- Mantener el frontend desacoplado del backend, comunicados por HTTP/JSON.
 
 ## 2. Tecnologías utilizadas
 
-  -----------------------------------------------------------------------
-  Tecnología                          Uso
-  ----------------------------------- -----------------------------------
-  **Node.js**                         Entorno de ejecución del backend.
+| Tecnología | Uso |
+| --- | --- |
+| **Node.js** (>= 20.19) | Entorno de ejecución del backend. |
+| **TypeScript** | Lenguaje del backend (ESM, `module: nodenext`). |
+| **NestJS 12** | Framework de la API REST y organización por módulos. |
+| **TypeORM** | Mapeo de entidades y acceso a PostgreSQL. |
+| **PostgreSQL** | Motor de base de datos relacional. |
+| **`@nestjs/swagger`** | Documentación interactiva de los endpoints. |
+| **HTML5** | Estructura del panel administrativo. |
+| **Tailwind CSS** | Estilos y diseño responsive del panel. |
+| **JavaScript Vanilla** | Lógica del frontend y consumo de la API con `fetch`. |
+| **SweetAlert2** | Alertas, confirmaciones y notificaciones. |
+| **Vitest 4** | Pruebas unitarias y end-to-end. |
+| **oxlint / Prettier** | Linting y formateo del código. |
+| **Git** | Control de versiones. |
 
-  **TypeScript**                      Lenguaje utilizado en el desarrollo
-                                      de NestJS.
+> Tailwind CSS y SweetAlert2 se cargan desde CDN dentro de `index.html`,
+> por lo que el frontend no requiere compilación.
 
-  **NestJS**                          Framework para construir la API
-                                      REST y organizar el backend por
-                                      módulos.
+## 3. Estructura del proyecto
 
-  **TypeORM**                         ORM para mapear entidades y
-                                      trabajar con la base de datos.
+El backend está en la raíz del repositorio y el frontend es el archivo
+`index.html` de esa misma raíz. No existen carpetas `backend/` ni
+`frontend/` separadas.
 
-  **PostgreSQL**                      Motor de base de datos relacional.
-
-  **Swagger / OpenAPI**               Documentación interactiva y pruebas
-                                      de endpoints.
-
-  **HTML5**                           Estructura del frontend.
-
-  **Tailwind CSS**                    Estilos y diseño responsive del
-                                      panel.
-
-  **JavaScript Vanilla**              Lógica del frontend y consumo de la
-                                      API mediante `fetch`.
-
-  **SweetAlert2**                     Alertas, confirmaciones y
-                                      notificaciones de la interfaz.
-
-  **Git**                             Control de versiones del código
-                                      fuente.
-  -----------------------------------------------------------------------
-
-> El frontend utiliza Tailwind CSS y SweetAlert2 desde CDN en el archivo
-> HTML. No requiere un proceso de compilación propio mientras se
-> mantenga esta modalidad.
-
-## 3. Arquitectura general
-
-La solución está dividida en dos aplicaciones independientes:
-
-``` text
-BootService/
-├── backend/                 # API REST con NestJS
-│   ├── src/
-│   │   ├── modules/         # Módulos funcionales (según implementación)
-│   │   ├── app.module.ts
-│   │   └── main.ts
-│   ├── test/
-│   ├── package.json
-│   └── .env                 # Variables locales; no subir al repositorio
-│
-└── frontend/                # Panel web independiente
-    └── index.html
+```text
+crud-api-user-nest/
+├── src/
+│   ├── app.controller.ts        # GET / → "Hello World!"
+│   ├── app.controller.spec.ts   # Prueba unitaria del controlador raíz
+│   ├── app.module.ts            # Configuración de TypeORM y módulos
+│   ├── app.service.ts
+│   ├── main.ts                  # CORS, Swagger y arranque del servidor
+│   └── usuario/
+│       ├── entities/
+│       │   └── usuario.entity.ts    # Entidad Usuario (tabla "usuarios")
+│       ├── usuario.controller.ts    # Rutas /usuario
+│       ├── usuario.module.ts
+│       └── usuario.service.ts       # Lógica con el repositorio
+├── test/
+│   └── app.e2e-spec.ts          # Prueba end-to-end (requiere PostgreSQL)
+├── pruebas/
+│   └── usuario.rest             # Peticiones de ejemplo (REST Client)
+├── index.html                   # Panel administrativo (frontend)
+├── nest-cli.json
+├── package.json
+├── tsconfig.json
+├── vitest.config.ts
+├── vitest.config.e2e.ts
+├── .oxlintrc.json
+├── .prettierrc
+└── README.md
 ```
-
-La estructura anterior es una organización de referencia. Ajusta los
-nombres de carpetas a la estructura real del repositorio.
 
 ### Flujo de comunicación
 
-``` text
+```text
 ┌──────────────────────────────────┐
-│       Frontend BootService       │
-│ HTML · Tailwind CSS · JavaScript │
-│          SweetAlert2             │
+│        Panel BootService         │
+│ index.html · Tailwind · JS       │
+│        SweetAlert2               │
 └────────────────┬─────────────────┘
-                 │ HTTP / JSON
-                 │ fetch()
+                 │ HTTP / JSON (fetch)
                  ▼
 ┌──────────────────────────────────┐
 │           API REST               │
 │             NestJS               │
-│ Controllers · Services · Modules │
-│          Swagger / OpenAPI       │
+│  UsuarioController / Service     │
+│         Swagger en /docs         │
 └────────────────┬─────────────────┘
                  │ TypeORM
                  ▼
 ┌──────────────────────────────────┐
 │           PostgreSQL             │
-│       Entidades y relaciones     │
+│  base: bd_crud_usuarios_nest     │
+│  tabla: usuarios                 │
 └──────────────────────────────────┘
 ```
 
 ## 4. Requisitos previos
 
-Antes de iniciar el proyecto, instala:
-
--   **Node.js** en una versión compatible con las dependencias del
-    proyecto.
--   **npm**, incluido con Node.js.
--   **PostgreSQL** instalado y ejecutándose, o acceso a una instancia
-    PostgreSQL.
--   **Git** para clonar y administrar el repositorio.
--   Un editor de código, por ejemplo Visual Studio Code.
+- **Node.js 20.19 o superior** (las dependencias actuales declaran
+  `^20.19.0 || ^22.13.0 || >=24.11.0`). Se recomienda Node 22 o 24.
+- **npm**, incluido con Node.js.
+- **PostgreSQL** instalado y en ejecución en el puerto `5432`, o acceso a
+  una instancia equivalente.
+- **Git** para clonar y administrar el repositorio.
+- Un editor de código, por ejemplo Visual Studio Code (opcional: extensión
+  **REST Client** para ejecutar `pruebas/usuario.rest` y **Live Server**
+  para el panel).
 
 Comprueba las versiones instaladas:
 
-``` bash
+```bash
 node --version
 npm --version
 git --version
 ```
 
-## 5. Configuración del backend
+## 5. Instalación y configuración del backend
 
 ### 5.1 Instalar dependencias
 
-Abre una terminal en la carpeta del backend:
+Desde la raíz del repositorio:
 
-``` bash
-cd backend
+```bash
 npm install
 ```
 
-### 5.2 Configurar PostgreSQL
+### 5.2 Crear la base de datos
 
-Crea una base de datos para el proyecto en PostgreSQL. Por ejemplo,
-puedes utilizar el nombre `bootservice_db`.
+Crea la base de datos en PostgreSQL con el nombre que usa la aplicación:
 
-La conexión de TypeORM debe configurarse con los datos de tu entorno. Si
-tu aplicación utiliza variables de entorno, un archivo `.env` podría
-contener una configuración como esta:
-
-``` env
-PORT=3000
-
-DB_HOST=localhost
-DB_PORT=5432
-DB_USERNAME=postgres
-DB_PASSWORD=tu_password
-DB_DATABASE=bootservice_db
+```sql
+CREATE DATABASE bd_crud_usuarios_nest;
 ```
 
-Los nombres de las variables son ilustrativos: deben coincidir con los
-que lea la configuración real de TypeORM en el proyecto.
+La configuración de TypeORM está **escrita directamente** en
+`src/app.module.ts` (el proyecto todavía no usa `@nestjs/config` ni un
+archivo `.env`):
 
-**Importante:** no publiques contraseñas ni archivos `.env` con
-credenciales reales. Incluye un `.env.example` sin secretos para
-documentar las variables necesarias.
-
-### 5.3 Configuración de TypeORM
-
-TypeORM permite relacionar las entidades de NestJS con las tablas de
-PostgreSQL. La configuración debe indicar, como mínimo:
-
--   Tipo de base de datos: `postgres`.
--   Host, puerto, usuario y contraseña.
--   Nombre de la base de datos.
--   Entidades que debe registrar TypeORM.
--   Estrategia de migraciones.
-
-Ejemplo conceptual de configuración:
-
-``` typescript
-{
+```typescript
+TypeOrmModule.forRoot({
   type: 'postgres',
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT ?? 5432),
-  username: process.env.DB_USERNAME,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_DATABASE,
-  autoLoadEntities: true,
-  synchronize: false,
-}
+  host: 'localhost',
+  port: 5432,
+  username: 'postgres',
+  password: 'postgres',
+  database: 'bd_crud_usuarios_nest',
+  entities: [Usuario],
+  synchronize: true,
+});
 ```
 
-> En entornos compartidos o de producción, utiliza migraciones para
-> controlar los cambios del esquema. No habilites `synchronize: true` en
-> producción.
+Si tus credenciales o el puerto son distintos, edita esos valores en
+`src/app.module.ts` antes de arrancar la aplicación.
 
-### 5.4 Ejecutar el backend
+> `synchronize: true` hace que TypeORM cree y ajuste las tablas
+> automáticamente a partir de las entidades. Es cómodo en desarrollo,
+> pero no debe usarse en producción: allí conviene trabajar con
+> migraciones.
 
-Los comandos disponibles en el proyecto NestJS son:
+### 5.3 Ejecutar el backend
 
-``` bash
-# Desarrollo
+```bash
+# Desarrollo (compila y arranca)
 npm run start
 
 # Desarrollo con recarga automática
 npm run start:dev
 
-# Producción
+# Depuración con recarga automática
+npm run start:debug
+
+# Producción (requiere compilar antes)
+npm run build
 npm run start:prod
 ```
 
-Por defecto, la API está configurada para escuchar en:
+Por defecto el servidor escucha en `http://localhost:3000`. El puerto se
+puede cambiar con la variable de entorno `PORT`, según `src/main.ts`:
 
-``` text
-http://localhost:3000
+```typescript
+await app.listen(process.env.PORT ?? 3000);
 ```
 
-El puerto puede cambiarse mediante la variable `PORT`, de acuerdo con la
-configuración de `main.ts`.
+## 6. CORS
 
-## 6. CORS y configuración de la API
+`src/main.ts` habilita CORS con `origin: true`, lo que refleja el origen
+de cada petición (cualquier origen está permitido):
 
-Como el frontend y el backend se ejecutan en puertos diferentes durante
-el desarrollo, NestJS debe permitir las solicitudes desde el origen del
-frontend.
-
-En `src/main.ts`, habilita CORS antes de iniciar el servidor:
-
-``` typescript
+```typescript
 app.enableCors({
-  origin: [
-    'http://localhost:5500',
-    'http://127.0.0.1:5500',
-  ],
+  origin: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
 });
 ```
 
-Los orígenes del ejemplo corresponden a un frontend servido localmente
-en el puerto `5500`. Si utilizas otro puerto o dominio, actualiza la
-lista.
-
-Para desarrollo local también puedes usar `app.enableCors()` sin
-opciones, aunque para producción es preferible permitir únicamente los
-dominios autorizados.
+Esto permite que el panel servido desde otro puerto (por ejemplo `5500`)
+consuma la API sin configuración adicional. Para producción se recomienda
+restringir `origin` a los dominios autorizados.
 
 ## 7. Documentación Swagger
 
-El backend incorpora documentación de la API mediante `@nestjs/swagger`.
+La documentación se genera con `@nestjs/swagger` y se publica en:
 
-La documentación se publica en:
-
-``` text
+```text
 http://localhost:3000/docs
 ```
 
-Desde Swagger puedes:
+Título: **BackEnd NODE/NestJS**, descripción **CRUD Usuarios**, versión
+**1.0.1**, etiqueta `usuarios` (ver `src/main.ts`).
 
--   Consultar los endpoints disponibles.
--   Revisar los métodos HTTP.
--   Inspeccionar parámetros y cuerpos de solicitud documentados.
--   Ejecutar peticiones de prueba.
--   Consultar las respuestas de la API.
-
-La documentación debe mantenerse sincronizada con los controladores y
-DTO del backend.
+Desde Swagger puedes consultar las rutas, inspeccionar parámetros y
+cuerpos de solicitud, y ejecutar peticiones de prueba.
 
 ## 8. API de usuarios
 
-El módulo de usuarios expone las siguientes operaciones:
+| Método | Endpoint | Descripción |
+| --- | --- | --- |
+| `GET` | `/` | Mensaje de bienvenida (`Hello World!`). |
+| `GET` | `/usuario` | Lista todos los usuarios. |
+| `POST` | `/usuario` | Registra un usuario. |
+| `GET` | `/usuario/:id` | Consulta un usuario por su `id`. |
+| `PUT` | `/usuario/:id` | Actualiza los campos enviados de un usuario. |
+| `DELETE` | `/usuario/:id` | Elimina un usuario por su `id`. |
 
-  Método     Endpoint         Descripción
-  ---------- ---------------- --------------------------------------------
-  `GET`      `/usuario`       Obtener el listado de usuarios.
-  `POST`     `/usuario`       Registrar un usuario.
-  `GET`      `/usuario/:id`   Consultar un usuario por su identificador.
-  `PUT`      `/usuario/:id`   Actualizar un usuario existente.
-  `DELETE`   `/usuario/:id`   Eliminar un usuario.
+### Entidad `Usuario`
+
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| `id` | entero | Clave primaria autogenerada. |
+| `nombre` | texto | Obligatorio. |
+| `correo` | texto | Obligatorio; actualmente sin restricción de unicidad. |
+| `password` | texto | Obligatorio; se guarda tal cual, sin hash. |
+
+La tabla asociada se llama `usuarios`.
 
 ### Ejemplo de registro
 
-El frontend utiliza estos campos para registrar un usuario:
-
-``` json
+```json
 {
   "nombre": "Juan",
   "correo": "juan.perez@gmail.com",
@@ -330,13 +278,13 @@ El frontend utiliza estos campos para registrar un usuario:
 }
 ```
 
-Este JSON es un ejemplo de los datos enviados por el formulario. Las
-reglas de validación, los tipos y los campos obligatorios definitivos
-deben corresponder al DTO implementado en NestJS.
+El controlador recibe el cuerpo como `any` (`@Body() datos: any`) y no hay
+DTO ni `ValidationPipe`, por lo que hoy no se aplican validaciones de
+entrada en la API. Los campos obligatorios los impone la base de datos.
 
-### Ejemplos de prueba con HTTP
+### Ejemplos con HTTP
 
-``` http
+```http
 ### Listar usuarios
 GET http://localhost:3000/usuario
 
@@ -358,219 +306,249 @@ PUT http://localhost:3000/usuario/1
 Content-Type: application/json
 
 {
-  "nombre": "Juan Pérez",
-  "correo": "juan.perez@gmail.com",
-  "password": "123456"
+  "nombre": "Juan Pérez"
 }
 
 ### Eliminar usuario
 DELETE http://localhost:3000/usuario/1
 ```
 
-> Ajusta el cuerpo de `PUT` a las reglas del DTO de actualización. En
-> una aplicación real, las contraseñas deben almacenarse mediante un
-> hash seguro; nunca en texto plano.
+El archivo `pruebas/usuario.rest` contiene estas peticiones para la
+extensión **REST Client** de VS Code. A la petición `PUT` del archivo
+conviene añadirle `Content-Type: application/json` y un cuerpo JSON.
 
-## 9. Configuración y ejecución del frontend
+> Nota: `PUT` usa `repository.update`, es decir, actualiza únicamente los
+> campos enviados (comportamiento de actualización parcial).
 
-El frontend es una aplicación independiente construida con:
+## 9. Panel administrativo (frontend)
 
--   HTML5.
--   Tailwind CSS mediante CDN.
--   JavaScript Vanilla.
--   `fetch()` para consumir la API REST.
--   SweetAlert2 para alertas y confirmaciones.
+El panel es el archivo `index.html` de la raíz. No necesita React, Vue ni
+Vite: Tailwind CSS, SweetAlert2 y la fuente Inter se cargan desde CDN.
 
-No necesita React, Vue, Vite ni un proceso de compilación mientras se
-mantenga como un archivo HTML independiente.
+### 9.1 Iniciar el panel
 
-### 9.1 Iniciar el frontend
+Desde la raíz del repositorio (donde está `index.html`):
 
-Ubícate en la carpeta del frontend:
-
-``` bash
-cd frontend
-```
-
-Puedes utilizar la herramienta `serve` mediante `npx`:
-
-``` bash
+```bash
 npx serve . -l 5500
 ```
 
-Abre el panel en el navegador:
+Abre el panel en:
 
-``` text
+```text
 http://localhost:5500
 ```
 
-También puedes utilizar la extensión **Live Server** de Visual Studio
-Code.
+También puedes usar la extensión **Live Server** de VS Code sobre
+`index.html`.
 
 ### 9.2 Conexión con el backend
 
-La URL base inicial de la API es:
+La URL base por defecto es `http://localhost:3000` y se puede cambiar
+desde la sección **Conexión API** del panel. La URL se guarda en el
+`localStorage` del navegador con la clave `boots_api_url`.
 
-``` text
-http://localhost:3000
-```
+El panel realiza las peticiones contra `/usuario`. Para que funcione,
+verifica que:
 
-El panel permite configurar la URL base desde su sección de conexión. El
-frontend realiza las solicitudes al endpoint `/usuario`.
-
-Asegúrate de que:
-
-1.  PostgreSQL esté activo.
-2.  NestJS esté ejecutándose.
-3.  CORS permita el origen del frontend.
-4.  La URL base configurada sea correcta.
-5.  El endpoint `/usuario` responda correctamente.
+1. PostgreSQL esté activo y la base `bd_crud_usuarios_nest` exista.
+2. NestJS esté ejecutándose en el puerto configurado.
+3. La URL base del panel apunte al backend.
+4. El endpoint `/usuario` responda correctamente.
 
 ### 9.3 Funcionalidades del panel
 
--   Dashboard administrativo responsive.
--   Sidebar adaptable a escritorio y dispositivos móviles.
--   Listado y búsqueda de usuarios.
--   Paginación local de 5, 10, 25 o 50 registros.
--   Formularios de registro y modificación.
--   Consulta de usuarios por identificador.
--   Confirmación de eliminación.
--   Alertas y notificaciones con SweetAlert2.
--   Consola visual para inspeccionar respuestas HTTP y errores.
--   Configuración de la URL de la API.
+- Dashboard responsive con resumen (total de usuarios, estado del
+  servicio y última operación).
+- Sidebar adaptable a escritorio y móvil.
+- Listado y búsqueda de usuarios por cualquier campo.
+- Paginación local de 5, 10, 25 o 50 registros.
+- Alta y edición de usuarios en un modal, con opción avanzada de editar el
+  JSON enviado.
+- Consulta de un usuario por identificador (`GET /usuario/:id`).
+- Confirmación de eliminación con SweetAlert2.
+- Consola visual con la última respuesta HTTP y su estado.
+- Configuración persistente de la URL de la API.
 
-La paginación actual se realiza en el navegador sobre los registros
-recibidos desde `GET /usuario`; no representa paginación del lado del
-servidor.
+La paginación y la búsqueda se hacen en el navegador sobre los registros
+recibidos de `GET /usuario`; no son paginación del lado del servidor.
 
 ## 10. Ejecutar el proyecto completo
 
-Se necesitan dos terminales independientes.
+Se necesitan dos terminales.
 
-**Terminal 1 --- Backend**
+**Terminal 1 — Backend**
 
-``` bash
-cd backend
+```bash
 npm install
 npm run start:dev
 ```
 
-**Terminal 2 --- Frontend**
+**Terminal 2 — Frontend**
 
-``` bash
-cd frontend
+```bash
 npx serve . -l 5500
 ```
 
 ### Direcciones locales
 
-  Servicio    URL
-  ----------- ---------------------------------
-  Panel web   `http://localhost:5500`
-  API REST    `http://localhost:3000`
-  Usuarios    `http://localhost:3000/usuario`
-  Swagger     `http://localhost:3000/docs`
+| Servicio | URL |
+| --- | --- |
+| Panel web | `http://localhost:5500` |
+| API REST | `http://localhost:3000` |
+| Usuarios | `http://localhost:3000/usuario` |
+| Swagger | `http://localhost:3000/docs` |
 
 ## 11. Pruebas
 
-El proyecto NestJS incluye comandos de prueba definidos en sus scripts:
+El proyecto usa **Vitest**. Las pruebas unitarias están junto al código
+(`src/app.controller.spec.ts`) y la end-to-end en `test/`.
 
-``` bash
+```bash
 # Pruebas unitarias
-npm run test
+npm test
+
+# Modo watch
+npm run test:watch
+
+# Cobertura
+npm run test:cov
+
+# Depuración
+npm run test:debug
 
 # Pruebas end-to-end
 npm run test:e2e
-
-# Cobertura de pruebas
-npm run test:cov
 ```
 
-Ejecuta estos comandos desde la carpeta del backend. La disponibilidad y
-configuración de cada prueba dependen de los archivos de test del
-proyecto.
+`vitest.config.ts` recoge los archivos `**/*.spec.ts` y
+`vitest.config.e2e.ts` los `**/*.e2e-spec.ts`. La prueba end-to-end
+importa `AppModule`, por lo que **necesita PostgreSQL en ejecución** con
+la base configurada.
 
-## 12. Buenas prácticas de desarrollo
+## 12. Scripts disponibles
 
-Para mantener una base de código segura y fácil de mantener:
+| Script | Acción |
+| --- | --- |
+| `npm run build` | Compila el proyecto con `nest build` en `dist/`. |
+| `npm run start` | Arranca NestJS. |
+| `npm run start:dev` | Arranca con recarga automática. |
+| `npm run start:debug` | Arranca en modo depuración con watch. |
+| `npm run start:prod` | Ejecuta `node dist/main`. |
+| `npm run deploy` | Despliegue con `nest deploy`. |
+| `npm run format` | Formatea `src/` y `test/` con Prettier. |
+| `npm run lint` | Linting con oxlint (`src/` y `test/`). |
+| `npm test` | Ejecuta las pruebas unitarias. |
+| `npm run test:watch` | Pruebas en modo watch. |
+| `npm run test:cov` | Pruebas con cobertura. |
+| `npm run test:debug` | Pruebas en modo depuración. |
+| `npm run test:e2e` | Pruebas end-to-end. |
 
--   Organiza el backend por módulos funcionales.
--   Separa controladores, servicios, DTO y entidades.
--   Valida los datos de entrada mediante DTO y `ValidationPipe`.
--   Utiliza migraciones de TypeORM para modificar el esquema de
-    PostgreSQL.
--   Mantén las credenciales fuera del repositorio.
--   Aplica hash seguro a las contraseñas.
--   Restringe CORS a los dominios autorizados en producción.
--   Maneja errores HTTP de forma consistente.
--   Documenta los endpoints con Swagger.
--   Mantén el frontend desacoplado del backend y consume la API mediante
-    HTTP.
--   Utiliza Git para registrar cambios pequeños y descriptivos.
+## 13. Convenciones del código
 
-## 13. Solución de problemas frecuentes
+- El proyecto es **ESM** (`"type": "module"` en `package.json`), por lo que
+  los imports relativos deben terminar en `.js` (por ejemplo
+  `./usuario/usuario.module.js`). No existe `__dirname`; usa
+  `import.meta.dirname` si lo necesitas.
+- Prettier usa comillas simples y comas finales (`singleQuote: true`,
+  `trailingComma: "all"`).
+- oxlint está configurado con `typescript/no-floating-promises` como error
+  y `typescript/no-explicit-any` desactivado.
+- Los nombres de carpetas, archivos y rutas están en español
+  (`usuario`, `nombre`, `correo`, `password`).
+
+## 14. Buenas prácticas y mejoras pendientes
+
+El proyecto funciona, pero hay puntos a mejorar para llevarlo a
+producción:
+
+- **Credenciales y configuración**: mover host, puerto, usuario,
+  contraseña y base de datos a variables de entorno (por ejemplo con
+  `@nestjs/config`) y añadir un `.env.example` sin secretos.
+- **Validación**: crear DTO con `class-validator` o esquemas estándar y
+  activar `ValidationPipe`, en lugar de recibir `@Body() datos: any`.
+- **Contraseñas**: almacenar un hash seguro (bcrypt/argon2) y nunca la
+  contraseña en texto plano; además, no devolver el campo `password` en
+  las respuestas.
+- **Esquema**: reemplazar `synchronize: true` por migraciones de TypeORM
+  en entornos compartidos o de producción.
+- **CORS**: sustituir `origin: true` por una lista de orígenes
+  autorizados.
+- **Errores HTTP**: manejar de forma consistente los casos de usuario no
+  encontrado (`404`) y datos inválidos (`400`).
+- **Unicidad**: evaluar una restricción única para `correo`.
+- **Frontend**: mantener el panel desacoplado y consumiendo la API por
+  HTTP; si crece, separar HTML, CSS y JS en archivos propios.
+- **Git**: registrar cambios pequeños y descriptivos; no subir `.env` ni
+  credenciales (`.gitignore` ya excluye `.env`).
+
+## 15. Solución de problemas frecuentes
 
 ### Error de conexión o `Failed to fetch`
 
-Comprueba que NestJS esté activo y que la URL base sea correcta.
+Comprueba que NestJS esté activo, que la URL base del panel sea correcta
+y que el backend escuche en el puerto esperado.
 
 ### Error de CORS
 
-Verifica que el origen del frontend esté permitido en `app.enableCors()`
-y reinicia el backend después de modificar `main.ts`.
+Con `origin: true` cualquier origen está permitido, así que un error de
+CORS suele indicar que el backend no está levantado o que la URL es
+incorrecta. Si restringes `origin` en `main.ts`, reinicia el backend
+después del cambio.
 
 ### Error de conexión con PostgreSQL
 
-Revisa el estado del servicio PostgreSQL, el puerto, el nombre de la
-base de datos y las credenciales configuradas.
+Revisa que el servicio esté activo en `localhost:5432`, que exista la
+base `bd_crud_usuarios_nest` y que usuario y contraseña coincidan con los
+de `src/app.module.ts`.
+
+### `database "bd_crud_usuarios_nest" does not exist`
+
+Crea la base con `CREATE DATABASE bd_crud_usuarios_nest;` y vuelve a
+arrancar el backend.
 
 ### Error `404 Not Found`
 
-Comprueba que la ruta exista en el controlador y que el prefijo global
-de la API, si existe, esté contemplado en la URL del frontend.
-
-### Error `400 Bad Request`
-
-Revisa el JSON enviado y compáralo con las validaciones y propiedades
-definidas en el DTO correspondiente.
+Verifica la ruta en el controlador (`/usuario`) y que la URL base del
+panel no incluya un prefijo inexistente. La API no usa prefijo global.
 
 ### Error `500 Internal Server Error`
 
-Consulta la terminal donde se ejecuta NestJS para revisar el detalle del
-error del servidor.
+Consulta la terminal donde corre NestJS para ver el detalle del error
+(por ejemplo, columnas `NOT NULL` sin valor en el JSON enviado).
 
-## 14. Control de versiones
+### Las pruebas end-to-end fallan al conectar
 
-Para registrar cambios con Git:
+`npm run test:e2e` levanta `AppModule`, que se conecta a PostgreSQL.
+Asegúrate de tener la base creada y el servicio activo.
 
-``` bash
+## 16. Control de versiones
+
+```bash
 git status
 git add .
 git commit -m "feat: descripción del cambio"
 git push
 ```
 
-No agregues al repositorio archivos con contraseñas, secretos,
-credenciales o configuraciones privadas.
+No agregues al repositorio archivos con contraseñas, secretos o
+credenciales reales.
 
-## 15. Recursos oficiales
+## 17. Recursos oficiales
 
--   [Node.js](https://nodejs.org/)
--   [NestJS](https://docs.nestjs.com/)
--   [TypeORM](https://typeorm.io/)
--   [PostgreSQL](https://www.postgresql.org/docs/)
--   [Tailwind CSS](https://tailwindcss.com/docs)
--   [SweetAlert2](https://sweetalert2.github.io/)
--   [Swagger / OpenAPI](https://swagger.io/specification/)
--   [Git](https://git-scm.com/doc)
+- [Node.js](https://nodejs.org/)
+- [NestJS](https://docs.nestjs.com/)
+- [TypeORM](https://typeorm.io/)
+- [PostgreSQL](https://www.postgresql.org/docs/)
+- [Tailwind CSS](https://tailwindcss.com/docs)
+- [SweetAlert2](https://sweetalert2.github.io/)
+- [Swagger / OpenAPI](https://swagger.io/specification/)
+- [Vitest](https://vitest.dev/)
+- [Git](https://git-scm.com/doc)
 
-------------------------------------------------------------------------
+---
 
-```{=html}
 <p align="center">
-```
-`<strong>`{=html}BootService`</strong>`{=html}`<br>`{=html} Desarrollo
-modular · API REST · Administración web
-```{=html}
+  <strong>BootService</strong><br />
+  CRUD de usuarios · API REST con NestJS · Panel administrativo web
 </p>
-```
