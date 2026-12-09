@@ -5,12 +5,16 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // habilitando los cors para poder conectarce desde el frontend
-  app.enableCors();
+  // habilitando los cors para poder conectarce desde el frontend en Desarrollo
+  app.enableCors({
+    origin: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
+  });
 
   // Lineas de codigo para documentar con Swagger
   const config = new DocumentBuilder()
-    .setTitle('BackEnd NODE NestJS')
+    .setTitle('BackEnd NODE/NestJS')
     .setDescription('CRUD Usuarios')
     .setVersion('1.0.1')
     .addTag('usuarios')

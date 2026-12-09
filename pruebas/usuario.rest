@@ -2,6 +2,13 @@ GET http://localhost:3000/usuario
 
 ###
 POST http://localhost:3000/usuario
+Content-Type: application/json
+
+{
+    "nombre": "Chupitos Apa",
+    "correo": "chupitos.apa@gmail.com",
+    "password": "543210"
+}
 
 
 ###
