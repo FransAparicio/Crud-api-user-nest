@@ -110,7 +110,10 @@ describe('ProductoService', () => {
         message: 'Producto obtenido correctamente',
         data: producto,
       });
-      expect(repository.findOne).toHaveBeenCalledWith({ where: { id: 1 } });
+      expect(repository.findOne).toHaveBeenCalledWith({
+        where: { id: 1 },
+        relations: { categoria: true },
+      });
     });
 
     it('lanza NotFoundException si no existe', async () => {

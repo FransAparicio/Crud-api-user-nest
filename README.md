@@ -96,6 +96,18 @@ crud-api-user-nest/
 │       ├── producto.module.ts
 │       ├── producto.service.ts      # ABM con validación de existencia
 │       └── producto.service.spec.ts # Pruebas unitarias del servicio
+│   └── categoria/
+│       ├── dto/
+│       │   ├── create-categoria.dto.ts  # Reglas de validación del alta
+│       │   ├── create-categoria.dto.spec.ts
+│       │   └── update-categoria.dto.ts  # PartialType sobre el DTO de alta
+│       ├── entities/
+│       │   └── categoria.entity.ts  # Entidad Categoria (tabla "categorias")
+│       ├── categoria.controller.ts  # Rutas /categoria
+│       ├── categoria.module.ts
+│       ├── categoria.service.ts     # ABM con 404 y traducción de errores
+│       ├── categoria.service.spec.ts
+│       └── categoria.controller.spec.ts
 ├── test/
 │   └── app.e2e-spec.ts          # Prueba end-to-end (requiere PostgreSQL)
 ├── pruebas/
@@ -126,6 +138,7 @@ crud-api-user-nest/
 │             NestJS               │
 │  UsuarioController / Service     │
 │  ProductoController / Service    │
+│  CategoriaController / Service   │
 │         Swagger en /docs         │
 └────────────────┬─────────────────┘
                  │ TypeORM
@@ -133,7 +146,8 @@ crud-api-user-nest/
 ┌──────────────────────────────────┐
 │           PostgreSQL             │
 │  base: bd_crud_usuarios_nest     │
-│  tablas: usuarios y productos    │
+│  tablas: usuarios, productos     │
+│          y categorias            │
 └──────────────────────────────────┘
 ```
 
@@ -187,7 +201,7 @@ TypeOrmModule.forRoot({
   username: 'postgres',
   password: 'postgres',
   database: 'bd_crud_usuarios_nest',
-  entities: [Usuario, Producto],
+  entities: [Usuario, Producto, Categoria],
   synchronize: true,
 });
 ```
@@ -195,9 +209,9 @@ TypeOrmModule.forRoot({
 Si tus credenciales o el puerto son distintos, edita esos valores en
 `src/app.module.ts` antes de arrancar la aplicación.
 
-> `synchronize: true` crea y ajusta las tablas `usuarios` y `productos` a
-> partir de las entidades. Es cómodo en desarrollo, pero no debe usarse en
-> producción: allí conviene trabajar con migraciones.
+> `synchronize: true` crea y ajusta las tablas `usuarios`, `productos` y
+> `categorias` a partir de las entidades. Es cómodo en desarrollo, pero no
+> debe usarse en producción: allí conviene trabajar con migraciones.
 
 ### 5.3 Ejecutar el backend
 
@@ -288,9 +302,11 @@ La tabla asociada se llama `usuarios`.
 }
 ```
 
-El controlador recibe el cuerpo como `any` (`@Body() datos: any`) y no hay
-DTO ni `ValidationPipe`, por lo que hoy no se aplican validaciones de
-entrada en la API. Los campos obligatorios los impone la base de datos.
+El controlador de usuarios recibe el cuerpo como `any` (`@Body() datos: any`).
+La aplicación registra un `ValidationPipe` global, pero ese pipe solo actúa
+sobre parámetros tipados con una clase DTO (como los de categoría); los
+endpoints de usuarios todavía no tienen DTO, así que la validación de entrada
+sigue dependiendo de la base de datos.
 
 ### 8.2 Endpoints de productos
 
@@ -314,8 +330,14 @@ entrada en la API. Los campos obligatorios los impone la base de datos.
 | `precio` | `numeric(10,2)` | Obligatorio; admite decimales. |
 | `stock` | entero | Obligatorio. |
 | `status` | booleano | Obligatorio; indica si el producto está activo. |
+| `categoriaId` | entero | Opcional; clave foránea a `categorias.id`. |
+| `categoria` | objeto | Relación `ManyToOne` con `Categoria` (no se carga automáticamente). |
 
-La tabla asociada se llama `productos`.
+La tabla asociada se llama `productos`. La relación usa `onDelete: 'SET
+NULL'`: si se elimina la categoría, sus productos quedan con
+`categoriaId = null` en lugar de borrarse. `GET /producto` y
+`GET /producto/:id` incluyen la categoría con `relations: { categoria:
+true }`.
 
 ### Ejemplo de registro de producto
 
@@ -327,13 +349,15 @@ La tabla asociada se llama `productos`.
   "imagen": "https://ejemplo.com/productos/teclado-rgb.png",
   "precio": 249.9,
   "stock": 12,
-  "status": true
+  "status": true,
+  "categoriaId": 1
 }
 ```
 
 > `imagen` guarda una URL como texto: la API no recibe archivos. Para
 > subir imágenes haría falta un endpoint de carga (por ejemplo con
-> `@nestjs/storage` y S3) que devuelva la URL a guardar.
+> `@nestjs/storage` y S3) que devuelva la URL a guardar. `categoriaId` es
+> opcional y debe existir en `categorias`.
 
 ### Formato de respuesta
 
@@ -348,7 +372,8 @@ respuestas en un sobre con `success`, `message` y `data`:
     "id": 1,
     "sku": "SKU-001",
     "nombre": "Teclado mecánico",
-    "imagen": "https://ejemplo.com/productos/teclado-rgb.png"
+    "imagen": "https://ejemplo.com/productos/teclado-rgb.png",
+    "categoriaId": 1
   }
 }
 ```
@@ -408,7 +433,8 @@ Content-Type: application/json
   "imagen": "https://ejemplo.com/productos/teclado-rgb.png",
   "precio": 249.9,
   "stock": 12,
-  "status": true
+  "status": true,
+  "categoriaId": 1
 }
 
 ### Consultar producto
@@ -425,6 +451,33 @@ Content-Type: application/json
 
 ### Eliminar producto
 DELETE http://localhost:3000/producto/1
+
+### Listar categorías
+GET http://localhost:3000/categoria
+
+### Registrar categoría
+POST http://localhost:3000/categoria
+Content-Type: application/json
+
+{
+  "nombre": "Periféricos",
+  "descripcion": "Teclados, mouse y monitores",
+  "status": true
+}
+
+### Consultar categoría
+GET http://localhost:3000/categoria/1
+
+### Modificar categoría
+PUT http://localhost:3000/categoria/1
+Content-Type: application/json
+
+{
+  "descripcion": "Teclados, mouse y monitores"
+}
+
+### Eliminar categoría
+DELETE http://localhost:3000/categoria/1
 ```
 
 El archivo `pruebas/usuario.rest` contiene las peticiones de usuarios para
@@ -433,8 +486,92 @@ conviene añadirle `Content-Type: application/json` y un cuerpo JSON.
 
 > Nota: `PUT` de usuarios usa `repository.update`, es decir, actualiza
 > únicamente los campos enviados (comportamiento de actualización
-> parcial). `PUT` de productos busca el registro, aplica los cambios con
-> `Object.assign` y guarda la entidad completa.
+> parcial). `PUT` de productos y de categorías busca el registro, aplica
+> los cambios con `Object.assign` y guarda la entidad completa.
+
+### 8.3 Endpoints de categorías
+
+| Método | Endpoint | Descripción |
+| --- | --- | --- |
+| `GET` | `/categoria` | Lista las categorías ordenadas por nombre. |
+| `POST` | `/categoria` | Registra una categoría. |
+| `GET` | `/categoria/:id` | Consulta una categoría por su `id`. |
+| `PUT` | `/categoria/:id` | Actualiza los campos enviados de una categoría. |
+| `DELETE` | `/categoria/:id` | Elimina una categoría por su `id`. |
+
+#### Entidad `Categoria`
+
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| `id` | entero | Clave primaria autogenerada. |
+| `nombre` | texto(80) | Obligatorio y único. |
+| `descripcion` | texto(255) | Opcional. |
+| `status` | booleano | Activo/inactivo; vale `true` por defecto. |
+
+La tabla asociada se llama `categorias`. Una categoría agrupa muchos
+productos (`@OneToMany`) y cada producto pertenece como máximo a una
+categoría (`@ManyToOne`).
+
+#### DTO y validación
+
+`CreateCategoriaDto` declara las reglas con `class-validator`:
+
+```typescript
+export class CreateCategoriaDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(80)
+  nombre: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  descripcion?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  status?: boolean;
+}
+```
+
+`UpdateCategoriaDto` extiende `PartialType(CreateCategoriaDto)` de
+`@nestjs/swagger`: todos los campos pasan a ser opcionales, pero conservan
+las mismas reglas. El `ValidationPipe` global de `src/main.ts` usa
+`whitelist`, `forbidNonWhitelisted` y `transform`, de modo que un tipo
+incorrecto o un campo desconocido devuelve **400** antes de llegar al
+servicio.
+
+#### Ejemplo de registro
+
+```json
+{
+  "nombre": "Periféricos",
+  "descripcion": "Teclados, mouse y monitores",
+  "status": true
+}
+```
+
+Las respuestas usan el mismo sobre `{ success, message, data }` que
+productos. Si el nombre ya existe, PostgreSQL devuelve el código `23505` y
+el servicio responde **400** con `"Ya existe una categoría con ese
+nombre"`. Un `id` inexistente devuelve **404**.
+
+#### Asociar una categoría a un producto
+
+```json
+{
+  "sku": "SKU-002",
+  "nombre": "Mouse inalámbrico",
+  "descripcion": "Mouse ergonómico 2.4 GHz",
+  "imagen": "https://ejemplo.com/productos/mouse.png",
+  "precio": 120,
+  "stock": 5,
+  "status": true,
+  "categoriaId": 1
+}
+```
+
+Para quitarle la categoría a un producto, envía `"categoriaId": null`.
 
 ## 9. Panel administrativo (frontend)
 
@@ -464,13 +601,14 @@ La URL base por defecto es `http://localhost:3000` y se puede cambiar
 desde la sección **Conexión API** del panel. La URL se guarda en el
 `localStorage` del navegador con la clave `boots_api_url`.
 
-El panel realiza las peticiones contra `/usuario` y `/producto`. Para que
-funcione, verifica que:
+El panel realiza las peticiones contra `/usuario`, `/producto` y
+`/categoria`. Para que funcione, verifica que:
 
 1. PostgreSQL esté activo y la base `bd_crud_usuarios_nest` exista.
 2. NestJS esté ejecutándose en el puerto configurado.
 3. La URL base del panel apunte al backend.
-4. Los endpoints `/usuario` y `/producto` respondan correctamente.
+4. Los endpoints `/usuario`, `/producto` y `/categoria` respondan
+   correctamente.
 
 ### 9.3 Funcionalidades del panel
 
@@ -481,14 +619,29 @@ funcione, verifica que:
   alta, consulta, edición y baja.
 - **ABM completo de productos**: listado, búsqueda por SKU/nombre/
   descripción, filtro por estado, alta, consulta, edición y baja.
+- **ABM completo de categorías**: listado con búsqueda por nombre o
+  descripción, filtro por estado, paginación, alta, consulta, edición y
+  baja contra `/categoria`.
+- Tabla de categorías con la cantidad de productos asociados a cada una y
+  ficha de detalle con descripción, estado y total de productos. Al
+  eliminar una categoría con productos, la confirmación avisa que esos
+  productos quedarán sin categoría (`SET NULL`).
 - Paginación local de 5, 10, 25 o 50 registros en ambas tablas.
 - Acciones **Ver**, **Editar** y **Borrar** representadas con iconos SVG y
   microinteracciones de Tailwind CSS (tooltip, elevación y color según la
   acción): azul para ver, ámbar para editar y rojo para eliminar.
+- Vista **Ver** como tarjeta de detalle, no como formulario: cabecera con
+  degradado, imagen grande, descripción y precio/stock como badges; en
+  usuarios, avatar con iniciales, ID y campos en tiles, con la contraseña
+  oculta tras un botón **Mostrar**.
 - Formulario de usuario en modal con opción avanzada de editar el JSON
   enviado.
 - Formulario de producto con SKU, nombre, descripción, URL de imagen
-  (con vista previa), precio, stock y un switch de estado activo/inactivo.
+  (con vista previa), precio, stock, un selector de categoría cargado
+  desde `GET /categoria` y un switch de estado activo/inactivo.
+- Chip con el nombre de la categoría en la tabla de productos y en la
+  ficha de detalle; los productos sin categoría muestran
+  **Sin categoría**.
 - Miniatura de la imagen en la tabla, con las iniciales del producto como
   respaldo cuando la URL está vacía o no carga.
 - Precio formateado en bolivianos (`Bs`) y stock con semáforo (rojo sin
@@ -532,13 +685,19 @@ npx serve . -l 5500
 ## 11. Pruebas
 
 El proyecto usa **Vitest**. Las pruebas unitarias están junto al código
-(`src/app.controller.spec.ts` y `src/producto/producto.service.spec.ts`) y
-la end-to-end en `test/`.
+(`src/app.controller.spec.ts`, `src/producto/producto.service.spec.ts` y
+los `*.spec.ts` de `src/categoria/`) y la end-to-end en `test/`.
 
 `producto.service.spec.ts` cubre con `vi.fn()` un repositorio simulado:
 listado, alta, consulta, modificación y baja, incluyendo los casos de
 `404`, la traducción de errores de TypeORM a `400`, la propagación de
 errores inesperados y el manejo de excepciones que no son `Error`.
+
+`categoria.service.spec.ts` aplica el mismo patrón al ABM de categorías,
+incluida la traducción del código `23505` (nombre duplicado).
+`categoria.controller.spec.ts` verifica la delegación a un servicio
+simulado y `create-categoria.dto.spec.ts` valida las reglas de
+`class-validator` de `CreateCategoriaDto` y `UpdateCategoriaDto`.
 
 ```bash
 # Pruebas unitarias

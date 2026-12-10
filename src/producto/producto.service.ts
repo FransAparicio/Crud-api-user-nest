@@ -13,7 +13,9 @@ export class ProductoService{
 
     // LISTAR PRODUCTOS
     async listar() {
-        const productos = await this.productoRepository.find();
+        const productos = await this.productoRepository.find({
+            relations: { categoria: true },
+        });
 
         return {
         success: true,
@@ -47,6 +49,7 @@ export class ProductoService{
     async mostrar(id: number) {
         const producto = await this.productoRepository.findOne({
             where: { id },
+            relations: { categoria: true },
         });
 
         if (!producto) {

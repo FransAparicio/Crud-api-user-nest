@@ -1,4 +1,5 @@
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm"
+import { Categoria } from "../../categoria/entities/categoria.entity.js"
 
 @Entity("productos")
 export class Producto{
@@ -26,4 +27,16 @@ export class Producto{
 
     @Column()  
     status: boolean
+
+    // Si se elimina la categoría, el producto queda sin categoría
+    @ManyToOne(() => Categoria, (categoria) => categoria.productos, {
+        nullable: true,
+        onDelete: "SET NULL",
+    })
+    
+    @JoinColumn({ name: "categoriaId" })
+    categoria: Categoria
+
+    @Column({ nullable: true })
+    categoriaId: number
 }

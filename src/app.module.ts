@@ -6,6 +6,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Usuario } from './usuario/entities/usuario.entity.js';
 import { ProductoModule } from './producto/producto.module.js';
 import { Producto } from './producto/entities/producto.entity.js';
+import { CategoriaModule } from './categoria/categoria.module.js';
+import { Categoria } from './categoria/entities/categoria.entity.js';
 
 @Module({
   imports: [
@@ -16,11 +18,12 @@ import { Producto } from './producto/entities/producto.entity.js';
       username: 'postgres',
       password: 'postgres',
       database: 'bd_crud_usuarios_nest',
-      entities: [Usuario, Producto],
+      entities: [Usuario, Producto, Categoria],
       synchronize: true,
     }),
     UsuarioModule,
-    ProductoModule],
+    ProductoModule,
+    CategoriaModule],
   controllers: [AppController],
   providers: [AppService],
 })
