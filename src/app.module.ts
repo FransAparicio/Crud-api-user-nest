@@ -4,6 +4,8 @@ import { AppService } from './app.service.js';
 import { UsuarioModule } from './usuario/usuario.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Usuario } from './usuario/entities/usuario.entity.js';
+import { ProductoModule } from './producto/producto.module.js';
+import { Producto } from './producto/entities/producto.entity.js';
 
 @Module({
   imports: [
@@ -14,10 +16,11 @@ import { Usuario } from './usuario/entities/usuario.entity.js';
       username: 'postgres',
       password: 'postgres',
       database: 'bd_crud_usuarios_nest',
-      entities: [Usuario],
+      entities: [Usuario, Producto],
       synchronize: true,
     }),
-    UsuarioModule],
+    UsuarioModule,
+    ProductoModule],
   controllers: [AppController],
   providers: [AppService],
 })

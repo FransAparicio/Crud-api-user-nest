@@ -4,33 +4,33 @@ import { UsuarioService } from "./usuario.service.js";
 @Controller()
 export class UsuarioController{
     // injeccion de dependencias, en la clase usuariosController lo primero que se va ejecutar va ser el contructor
-    constructor(private readonly usService: UsuarioService){  
-
+    constructor(private readonly userService: UsuarioService){  
+        
     } 
 
     @Get("/usuario")
     funListar(){
-        return this.usService.listar();
+        return this.userService.listar();
     }
 
     @Post("/usuario")
     funGuardar(@Body() datos: any){
-        return this.usService.guardar(datos);
+        return this.userService.guardar(datos);
     }
 
     @Get("/usuario/:id")
     funMostrar(@Param("id") id: number){
-        return this.usService.mostrar(id);
+        return this.userService.mostrar(id);
     }
 
     @Put("/usuario/:id")
     funModificar(@Param("id") id: number, @Body() datos: any){
-        return this.usService.modificar(id, datos);
+        return this.userService.modificar(id, datos);
     }
 
     @Delete("/usuario/:id")
     funEliminar(@Param("id") id: number){
-        return this.usService.eliminar(id);
+        return this.userService.eliminar(id);
     }
 
 }

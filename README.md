@@ -27,24 +27,25 @@ cliente-servidor compuesta por dos piezas que viven en el mismo
 repositorio:
 
 - Un **backend** desarrollado con **NestJS** que expone una API REST para
-  gestionar usuarios, usando **TypeORM** como ORM y **PostgreSQL** como
-  base de datos.
+  gestionar **usuarios** y **productos**, usando **TypeORM** como ORM y
+  **PostgreSQL** como base de datos.
 - Un **panel administrativo** en un único archivo `index.html`, construido
   con **Tailwind CSS** (CDN), **SweetAlert2** (CDN) y **JavaScript
   Vanilla**, que consume la API mediante `fetch()`.
 
-El backend está organizado por módulos: `AppModule` configura TypeORM y el
-módulo de usuarios, mientras que `UsuarioModule` agrupa el controlador, el
-servicio y la entidad `Usuario`.
+El backend está organizado por módulos: `AppModule` configura TypeORM y los
+módulos de la aplicación, mientras que `UsuarioModule` y `ProductoModule`
+agrupan cada uno su controlador, su servicio y su entidad.
 
 ### Objetivos principales
 
-- Exponer un CRUD REST de usuarios mediante módulos, controladores y
-  servicios de NestJS.
+- Exponer un CRUD REST de usuarios y productos mediante módulos,
+  controladores y servicios de NestJS.
 - Persistir los datos en PostgreSQL con entidades y repositorios de
   TypeORM.
 - Documentar y probar los endpoints con Swagger.
-- Ofrecer un panel web responsive para administrar los registros.
+- Ofrecer un panel web responsive con ABM (alta, baja y modificación) de
+  ambas entidades.
 - Mantener el frontend desacoplado del backend, comunicados por HTTP/JSON.
 
 ## 2. Tecnologías utilizadas
@@ -82,12 +83,19 @@ crud-api-user-nest/
 │   ├── app.module.ts            # Configuración de TypeORM y módulos
 │   ├── app.service.ts
 │   ├── main.ts                  # CORS, Swagger y arranque del servidor
-│   └── usuario/
+│   ├── usuario/
+│   │   ├── entities/
+│   │   │   └── usuario.entity.ts    # Entidad Usuario (tabla "usuarios")
+│   │   ├── usuario.controller.ts    # Rutas /usuario
+│   │   ├── usuario.module.ts
+│   │   └── usuario.service.ts       # Lógica con el repositorio
+│   └── producto/
 │       ├── entities/
-│       │   └── usuario.entity.ts    # Entidad Usuario (tabla "usuarios")
-│       ├── usuario.controller.ts    # Rutas /usuario
-│       ├── usuario.module.ts
-│       └── usuario.service.ts       # Lógica con el repositorio
+│       │   └── producto.entity.ts   # Entidad Producto (tabla "productos")
+│       ├── producto.controller.ts   # Rutas /producto
+│       ├── producto.module.ts
+│       ├── producto.service.ts      # ABM con validación de existencia
+│       └── producto.service.spec.ts # Pruebas unitarias del servicio
 ├── test/
 │   └── app.e2e-spec.ts          # Prueba end-to-end (requiere PostgreSQL)
 ├── pruebas/
@@ -117,6 +125,7 @@ crud-api-user-nest/
 │           API REST               │
 │             NestJS               │
 │  UsuarioController / Service     │
+│  ProductoController / Service    │
 │         Swagger en /docs         │
 └────────────────┬─────────────────┘
                  │ TypeORM
@@ -124,7 +133,7 @@ crud-api-user-nest/
 ┌──────────────────────────────────┐
 │           PostgreSQL             │
 │  base: bd_crud_usuarios_nest     │
-│  tabla: usuarios                 │
+│  tablas: usuarios y productos    │
 └──────────────────────────────────┘
 ```
 
@@ -178,7 +187,7 @@ TypeOrmModule.forRoot({
   username: 'postgres',
   password: 'postgres',
   database: 'bd_crud_usuarios_nest',
-  entities: [Usuario],
+  entities: [Usuario, Producto],
   synchronize: true,
 });
 ```
@@ -186,10 +195,9 @@ TypeOrmModule.forRoot({
 Si tus credenciales o el puerto son distintos, edita esos valores en
 `src/app.module.ts` antes de arrancar la aplicación.
 
-> `synchronize: true` hace que TypeORM cree y ajuste las tablas
-> automáticamente a partir de las entidades. Es cómodo en desarrollo,
-> pero no debe usarse en producción: allí conviene trabajar con
-> migraciones.
+> `synchronize: true` crea y ajusta las tablas `usuarios` y `productos` a
+> partir de las entidades. Es cómodo en desarrollo, pero no debe usarse en
+> producción: allí conviene trabajar con migraciones.
 
 ### 5.3 Ejecutar el backend
 
@@ -246,7 +254,9 @@ Título: **BackEnd NODE/NestJS**, descripción **CRUD Usuarios**, versión
 Desde Swagger puedes consultar las rutas, inspeccionar parámetros y
 cuerpos de solicitud, y ejecutar peticiones de prueba.
 
-## 8. API de usuarios
+## 8. API REST
+
+### 8.1 Endpoints de usuarios
 
 | Método | Endpoint | Descripción |
 | --- | --- | --- |
@@ -282,6 +292,78 @@ El controlador recibe el cuerpo como `any` (`@Body() datos: any`) y no hay
 DTO ni `ValidationPipe`, por lo que hoy no se aplican validaciones de
 entrada en la API. Los campos obligatorios los impone la base de datos.
 
+### 8.2 Endpoints de productos
+
+| Método | Endpoint | Descripción |
+| --- | --- | --- |
+| `GET` | `/producto` | Lista todos los productos. |
+| `POST` | `/producto` | Registra un producto. |
+| `GET` | `/producto/:id` | Consulta un producto por su `id`. |
+| `PUT` | `/producto/:id` | Actualiza los campos enviados de un producto. |
+| `DELETE` | `/producto/:id` | Elimina un producto por su `id`. |
+
+### Entidad `Producto`
+
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| `id` | entero | Clave primaria autogenerada. |
+| `sku` | texto | Obligatorio; sin restricción de unicidad por ahora. |
+| `nombre` | texto | Obligatorio. |
+| `descripcion` | texto | Obligatorio. |
+| `imagen` | texto | Obligatorio; URL de la imagen del producto. |
+| `precio` | `numeric(10,2)` | Obligatorio; admite decimales. |
+| `stock` | entero | Obligatorio. |
+| `status` | booleano | Obligatorio; indica si el producto está activo. |
+
+La tabla asociada se llama `productos`.
+
+### Ejemplo de registro de producto
+
+```json
+{
+  "sku": "SKU-001",
+  "nombre": "Teclado mecánico",
+  "descripcion": "Teclado RGB con switches azules",
+  "imagen": "https://ejemplo.com/productos/teclado-rgb.png",
+  "precio": 249.9,
+  "stock": 12,
+  "status": true
+}
+```
+
+> `imagen` guarda una URL como texto: la API no recibe archivos. Para
+> subir imágenes haría falta un endpoint de carga (por ejemplo con
+> `@nestjs/storage` y S3) que devuelva la URL a guardar.
+
+### Formato de respuesta
+
+A diferencia de `/usuario`, el servicio de productos envuelve las
+respuestas en un sobre con `success`, `message` y `data`:
+
+```json
+{
+  "success": true,
+  "message": "Producto registrado correctamente",
+  "data": {
+    "id": 1,
+    "sku": "SKU-001",
+    "nombre": "Teclado mecánico",
+    "imagen": "https://ejemplo.com/productos/teclado-rgb.png"
+  }
+}
+```
+
+El servicio además:
+
+- Lanza **404** (`NotFoundException`) cuando el `id` no existe, tanto en
+  la consulta como en la modificación y la eliminación.
+- Lanza **400** (`BadRequestException`) cuando la base rechaza los datos
+  (campos obligatorios vacíos, tipos inválidos), incluyendo el mensaje
+  real del error.
+- Descarta el `id` enviado en el cuerpo del `POST` y del `PUT`, porque lo
+  genera la base de datos.
+- Registra en el log del servidor el motivo del fallo antes de responder.
+
 ### Ejemplos con HTTP
 
 ```http
@@ -311,14 +393,48 @@ Content-Type: application/json
 
 ### Eliminar usuario
 DELETE http://localhost:3000/usuario/1
+
+### Listar productos
+GET http://localhost:3000/producto
+
+### Registrar producto
+POST http://localhost:3000/producto
+Content-Type: application/json
+
+{
+  "sku": "SKU-001",
+  "nombre": "Teclado mecánico",
+  "descripcion": "Teclado RGB con switches azules",
+  "imagen": "https://ejemplo.com/productos/teclado-rgb.png",
+  "precio": 249.9,
+  "stock": 12,
+  "status": true
+}
+
+### Consultar producto
+GET http://localhost:3000/producto/1
+
+### Modificar producto
+PUT http://localhost:3000/producto/1
+Content-Type: application/json
+
+{
+  "precio": 229.9,
+  "stock": 8
+}
+
+### Eliminar producto
+DELETE http://localhost:3000/producto/1
 ```
 
-El archivo `pruebas/usuario.rest` contiene estas peticiones para la
-extensión **REST Client** de VS Code. A la petición `PUT` del archivo
+El archivo `pruebas/usuario.rest` contiene las peticiones de usuarios para
+la extensión **REST Client** de VS Code. A la petición `PUT` del archivo
 conviene añadirle `Content-Type: application/json` y un cuerpo JSON.
 
-> Nota: `PUT` usa `repository.update`, es decir, actualiza únicamente los
-> campos enviados (comportamiento de actualización parcial).
+> Nota: `PUT` de usuarios usa `repository.update`, es decir, actualiza
+> únicamente los campos enviados (comportamiento de actualización
+> parcial). `PUT` de productos busca el registro, aplica los cambios con
+> `Object.assign` y guarda la entidad completa.
 
 ## 9. Panel administrativo (frontend)
 
@@ -348,30 +464,43 @@ La URL base por defecto es `http://localhost:3000` y se puede cambiar
 desde la sección **Conexión API** del panel. La URL se guarda en el
 `localStorage` del navegador con la clave `boots_api_url`.
 
-El panel realiza las peticiones contra `/usuario`. Para que funcione,
-verifica que:
+El panel realiza las peticiones contra `/usuario` y `/producto`. Para que
+funcione, verifica que:
 
 1. PostgreSQL esté activo y la base `bd_crud_usuarios_nest` exista.
 2. NestJS esté ejecutándose en el puerto configurado.
 3. La URL base del panel apunte al backend.
-4. El endpoint `/usuario` responda correctamente.
+4. Los endpoints `/usuario` y `/producto` respondan correctamente.
 
 ### 9.3 Funcionalidades del panel
 
-- Dashboard responsive con resumen (total de usuarios, estado del
-  servicio y última operación).
+- Dashboard responsive con resumen (total de usuarios, total de productos,
+  estado del servicio y última operación).
 - Sidebar adaptable a escritorio y móvil.
-- Listado y búsqueda de usuarios por cualquier campo.
-- Paginación local de 5, 10, 25 o 50 registros.
-- Alta y edición de usuarios en un modal, con opción avanzada de editar el
-  JSON enviado.
-- Consulta de un usuario por identificador (`GET /usuario/:id`).
+- **ABM completo de usuarios**: listado, búsqueda por cualquier campo,
+  alta, consulta, edición y baja.
+- **ABM completo de productos**: listado, búsqueda por SKU/nombre/
+  descripción, filtro por estado, alta, consulta, edición y baja.
+- Paginación local de 5, 10, 25 o 50 registros en ambas tablas.
+- Acciones **Ver**, **Editar** y **Borrar** representadas con iconos SVG y
+  microinteracciones de Tailwind CSS (tooltip, elevación y color según la
+  acción): azul para ver, ámbar para editar y rojo para eliminar.
+- Formulario de usuario en modal con opción avanzada de editar el JSON
+  enviado.
+- Formulario de producto con SKU, nombre, descripción, URL de imagen
+  (con vista previa), precio, stock y un switch de estado activo/inactivo.
+- Miniatura de la imagen en la tabla, con las iniciales del producto como
+  respaldo cuando la URL está vacía o no carga.
+- Precio formateado en bolivianos (`Bs`) y stock con semáforo (rojo sin
+  existencias, ámbar hasta 5 unidades, verde por encima).
 - Confirmación de eliminación con SweetAlert2.
 - Consola visual con la última respuesta HTTP y su estado.
 - Configuración persistente de la URL de la API.
 
 La paginación y la búsqueda se hacen en el navegador sobre los registros
-recibidos de `GET /usuario`; no son paginación del lado del servidor.
+recibidos de `GET /usuario` y `GET /producto`; no son paginación del lado
+del servidor. El panel tolera ambos formatos de respuesta: arreglos
+directos y el sobre `{ success, message, data }` que devuelve `/producto`.
 
 ## 10. Ejecutar el proyecto completo
 
@@ -397,12 +526,19 @@ npx serve . -l 5500
 | Panel web | `http://localhost:5500` |
 | API REST | `http://localhost:3000` |
 | Usuarios | `http://localhost:3000/usuario` |
+| Productos | `http://localhost:3000/producto` |
 | Swagger | `http://localhost:3000/docs` |
 
 ## 11. Pruebas
 
 El proyecto usa **Vitest**. Las pruebas unitarias están junto al código
-(`src/app.controller.spec.ts`) y la end-to-end en `test/`.
+(`src/app.controller.spec.ts` y `src/producto/producto.service.spec.ts`) y
+la end-to-end en `test/`.
+
+`producto.service.spec.ts` cubre con `vi.fn()` un repositorio simulado:
+listado, alta, consulta, modificación y baja, incluyendo los casos de
+`404`, la traducción de errores de TypeORM a `400`, la propagación de
+errores inesperados y el manejo de excepciones que no son `Error`.
 
 ```bash
 # Pruebas unitarias
@@ -455,7 +591,7 @@ la base configurada.
 - oxlint está configurado con `typescript/no-floating-promises` como error
   y `typescript/no-explicit-any` desactivado.
 - Los nombres de carpetas, archivos y rutas están en español
-  (`usuario`, `nombre`, `correo`, `password`).
+  (`usuario`, `producto`, `nombre`, `correo`, `password`).
 
 ## 14. Buenas prácticas y mejoras pendientes
 
@@ -467,6 +603,8 @@ producción:
   `@nestjs/config`) y añadir un `.env.example` sin secretos.
 - **Validación**: crear DTO con `class-validator` o esquemas estándar y
   activar `ValidationPipe`, en lugar de recibir `@Body() datos: any`.
+  Los formularios del panel validan lo básico, pero la API aún no
+  rechaza cuerpos inválidos antes de llegar a la base.
 - **Contraseñas**: almacenar un hash seguro (bcrypt/argon2) y nunca la
   contraseña en texto plano; además, no devolver el campo `password` en
   las respuestas.
@@ -474,9 +612,11 @@ producción:
   en entornos compartidos o de producción.
 - **CORS**: sustituir `origin: true` por una lista de orígenes
   autorizados.
-- **Errores HTTP**: manejar de forma consistente los casos de usuario no
-  encontrado (`404`) y datos inválidos (`400`).
-- **Unicidad**: evaluar una restricción única para `correo`.
+- **Errores HTTP**: el servicio de productos ya responde `404` cuando el
+  `id` no existe y `400` ante datos rechazados por la base; falta aplicar
+  el mismo criterio en `UsuarioService`.
+- **Unicidad**: evaluar una restricción única para `correo` y para el
+  `sku` de los productos.
 - **Frontend**: mantener el panel desacoplado y consumiendo la API por
   HTTP; si crece, separar HTML, CSS y JS en archivos propios.
 - **Git**: registrar cambios pequeños y descriptivos; no subir `.env` ni
@@ -509,8 +649,18 @@ arrancar el backend.
 
 ### Error `404 Not Found`
 
-Verifica la ruta en el controlador (`/usuario`) y que la URL base del
-panel no incluya un prefijo inexistente. La API no usa prefijo global.
+Verifica la ruta en el controlador (`/usuario` o `/producto`) y que la URL
+base del panel no incluya un prefijo inexistente. La API no usa prefijo
+global. El panel también muestra `404` cuando consultás o editás un
+registro que ya no existe.
+
+### `relation "productos" does not exist`
+
+La entidad `Producto` debe estar registrada en `TypeOrmModule.forRoot`
+(`entities: [Usuario, Producto]`) y `ProductoModule` importado en
+`AppModule`; de lo contrario `synchronize` no crea la tabla. Si ya existía
+una tabla `productos` creada a mano con `precio` entero, eliminala y deja
+que TypeORM la regenere con `numeric(10,2)`.
 
 ### Error `500 Internal Server Error`
 
@@ -550,5 +700,5 @@ credenciales reales.
 
 <p align="center">
   <strong>BootService</strong><br />
-  CRUD de usuarios · API REST con NestJS · Panel administrativo web
+  CRUD de usuarios y productos · API REST con NestJS · Panel administrativo web
 </p>

@@ -8,7 +8,7 @@ export class UsuarioService {
 
     constructor(
         @InjectRepository(Usuario) 
-        private usuarioRepository: Repository<Usuario>
+        private usuarioRepository: Repository<Usuario> // aqui hace referencia a la entidad Usuario, para poder hacer las operaciones de la base de datos 
     ){
 
     }
@@ -18,13 +18,14 @@ export class UsuarioService {
         return ListaUsuarios;
     }
 
-    guardar(datos: any){
+    async guardar(datos: any){
         const nuevoUsuario = this.usuarioRepository.create(datos);
-        return this.usuarioRepository.save(nuevoUsuario);
+        
+        return await this.usuarioRepository.save(nuevoUsuario);
     }
 
     async mostrar(id: number){
-        return this.usuarioRepository.findOne({ where: { id } });
+        return await this.usuarioRepository.findOne({ where: { id } });
     }  
 
     async modificar(id: number, datos: any){
