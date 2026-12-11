@@ -1,34 +1,39 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { MarcaService } from './marca.service.js';
-import { CreateMarcaDto } from './dto/create-marca.dto.js';
-import { UpdateMarcaDto } from './dto/update-marca.dto.js';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
+import { MarcaService } from "./marca.service.js";
+import { CreateMarcaDto } from "./dto/create-marca.dto.js";
+import { UpdateMarcaDto } from "./dto/update-marca.dto.js";
 
-@Controller('marca')
-export class MarcaController {
-  constructor(private readonly marcaService: MarcaService) {}
+@ApiTags("marcas")
+@Controller("marca")
+export class MarcaController{
 
-  @Post()
-  create(@Body() createMarcaDto: CreateMarcaDto) {
-    return this.marcaService.create(createMarcaDto);
-  }
+    constructor(
+        private marcaService: MarcaService
+    ){}
 
-  @Get()
-  findAll() {
-    return this.marcaService.findAll();
-  }
+    @Get()
+    fnListar(){
+        return this.marcaService.listar();
+    }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.marcaService.findOne(+id);
-  }
+    @Post()
+    fnGuardar(@Body() datos: CreateMarcaDto){
+        return this.marcaService.guardar(datos);
+    }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateMarcaDto: UpdateMarcaDto) {
-    return this.marcaService.update(+id, updateMarcaDto);
-  }
+    @Get(":id")
+    fnMostrar(@Param("id", ParseIntPipe) id: number){
+        return this.marcaService.mostrar(id);
+    }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.marcaService.remove(+id);
-  }
+    @Put(":id")
+    fnModificar(@Param("id", ParseIntPipe) id: number, @Body() datos: UpdateMarcaDto){
+        return this.marcaService.modificar(id, datos);
+    }
+
+    @Delete(":id")
+    fnEliminar(@Param("id", ParseIntPipe) id: number){
+        return this.marcaService.eliminar(id);
+    }
 }

@@ -9,6 +9,7 @@ import { Producto } from './producto/entities/producto.entity.js';
 import { CategoriaModule } from './categoria/categoria.module.js';
 import { Categoria } from './categoria/entities/categoria.entity.js';
 import { MarcaModule } from './marca/marca.module.js';
+import { Marca } from './marca/entities/marca.entity.js';
 
 @Module({
   imports: [
@@ -19,7 +20,7 @@ import { MarcaModule } from './marca/marca.module.js';
       username: 'postgres',
       password: 'postgres',
       database: 'bd_crud_usuarios_nest',
-      entities: [Usuario, Producto, Categoria],
+      entities: [Usuario, Producto, Categoria, Marca],
       synchronize: true,
     }),
     UsuarioModule,

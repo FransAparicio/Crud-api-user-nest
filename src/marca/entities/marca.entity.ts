@@ -1,17 +1,22 @@
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm"
+import { Producto } from "../../producto/entities/producto.entity.js"
 
 @Entity("marcas")
-export class Marca {
+export class Marca{
 
     @PrimaryGeneratedColumn()
-    id: number;
+    id: number
 
     @Column({ unique: true, length: 80 })
-    nombre: string;
+    nombre: string
 
-    @Column({ length: 200 })
-    descripcion: string;
+    @Column({ nullable: true, length: 255 })
+    descripcion: string
 
     @Column({ default: true })
-    estatus: boolean;
+    status: boolean
+
+    // Una marca agrupa muchos productos
+    @OneToMany(() => Producto, (producto) => producto.marca)
+    productos: Producto[]
 }

@@ -1,5 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm"
 import { Categoria } from "../../categoria/entities/categoria.entity.js"
+import { Marca } from "../../marca/entities/marca.entity.js"
 
 @Entity("productos")
 export class Producto{
@@ -13,7 +14,7 @@ export class Producto{
     @Column()
     nombre: string
 
-    @Column()
+    @Column({ nullable: true })
     descripcion: string
 
     @Column("numeric", { precision: 10, scale: 2 })
@@ -22,7 +23,7 @@ export class Producto{
     @Column()
     stock: number
 
-    @Column()
+    @Column({ nullable: true })
     imagen: string
 
     @Column()  
@@ -39,4 +40,16 @@ export class Producto{
 
     @Column({ nullable: true })
     categoriaId: number
+
+    // Si se elimina la marca, el producto queda sin marca
+    @ManyToOne(() => Marca, (marca) => marca.productos, {
+        nullable: true,
+        onDelete: "SET NULL",
+    })
+    
+    @JoinColumn({ name: "marcaId" })
+    marca: Marca
+
+    @Column({ nullable: true })
+    marcaId: number
 }

@@ -57,6 +57,16 @@ describe('ProductoService', () => {
         data: [producto],
       });
     });
+
+    it('incluye la categoría y la marca de cada producto', async () => {
+      repository.find.mockResolvedValue([producto]);
+
+      await service.listar();
+
+      expect(repository.find).toHaveBeenCalledWith({
+        relations: { categoria: true, marca: true },
+      });
+    });
   });
 
   describe('guardar', () => {
@@ -112,7 +122,7 @@ describe('ProductoService', () => {
       });
       expect(repository.findOne).toHaveBeenCalledWith({
         where: { id: 1 },
-        relations: { categoria: true },
+        relations: { categoria: true, marca: true },
       });
     });
 
