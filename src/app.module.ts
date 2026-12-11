@@ -8,6 +8,7 @@ import { ProductoModule } from './producto/producto.module.js';
 import { Producto } from './producto/entities/producto.entity.js';
 import { CategoriaModule } from './categoria/categoria.module.js';
 import { Categoria } from './categoria/entities/categoria.entity.js';
+import { MarcaModule } from './marca/marca.module.js';
 
 @Module({
   imports: [
@@ -23,7 +24,8 @@ import { Categoria } from './categoria/entities/categoria.entity.js';
     }),
     UsuarioModule,
     ProductoModule,
-    CategoriaModule],
+    CategoriaModule,
+    MarcaModule],
   controllers: [AppController],
   providers: [AppService],
 })

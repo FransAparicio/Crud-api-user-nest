@@ -25,12 +25,12 @@ async function bootstrap() {
   // Lineas de codigo para documentar con Swagger
   const config = new DocumentBuilder()
     .setTitle('BackEnd NODE/NestJS')
-    .setDescription('CRUD Usuarios')
+    .setDescription('CRUD')
     .setVersion('1.0.1')
-    .addTag('usuarios')
+    .addTag('usuarios, productos, categorias, marcas')
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, documentFactory);
+  SwaggerModule.setup('docs', app, documentFactory); // http://localhost:3000/docs, donde docs se púede cambiar por cualquier nombre que se desee
 
   await app.listen(process.env.PORT ?? 3000);
 }
